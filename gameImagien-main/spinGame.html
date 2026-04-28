@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="si">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Magic Lucky Spin - Win Coffee & Cookies</title>
+    <style>
+      :root {
+        --primary-red: #d32f2f;
+        --primary: #d32f2f;
+        --gold: #ffc107;
+        --dark-bg: #000000;
+      }
+
+      body {
+        font-family: "Segoe UI", Roboto, sans-serif;
+        text-align: center;
+        background: var(--dark-bg);
+        color: white;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+      }
+
+      #falling-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 4000; /* Modal එකටත් වඩා ඉදිරියට ගෙන ඇත */
+      }
+
+      .particle {
+        position: absolute;
+        top: -100px;
+        background-size: contain;
+        background-repeat: no-repeat;
+        animation: fall linear forwards;
+        /* පින්තූරය තදින් ඉස්මතු වී පෙනීමට Glow එකක් */
+        /* filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.8)); */
+        opacity: 1 !important;
+        z-index: 4000;
+      }
+
+      @keyframes fall {
+        0% {
+          transform: translateY(0) rotate(0deg);
+          opacity: 0;
+        }
+        10% {
+          opacity: 1;
+        }
+        90% {
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(110vh) rotate(360deg);
+          opacity: 0;
+        }
+      }
+      .header-container {
+        position: absolute;
+        top: 5vh;
+        width: 100%;
+        z-index: 10;
+      }
+      h1 {
+        font-size: 4vh;
+        margin: 0;
+        color: var(--primary-red);
+        text-shadow: 2px 2px 10px black;
+      }
+
+      .wheel-container {
+        position: relative;
+        z-index: 10;
+      }
+
+      #canvas {
+        border-radius: 50%;
+        border: 10px solid var(--primary);
+        box-shadow: 0 0 50px rgba(211, 47, 47, 0.5);
+        background: #1a1a1a;
+      }
+
+      .pointer {
+        position: absolute;
+        top: -20px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 40px;
+        height: 40px;
+        background: white;
+        clip-path: polygon(50% 100%, 0 0, 100% 0);
+        z-index: 20;
+      }
+
+      button {
+        margin-top: 30px;
+        padding: 15px 40px;
+        font-size: 22px;
+        font-weight: bold;
+        cursor: pointer;
+        background: linear-gradient(45deg, var(--primary), #ff5252);
+        border: none;
+        color: white;
+        border-radius: 50px;
+        box-shadow: 0 4px 15px rgba(211, 47, 47, 0.4);
+        transition: 0.3s;
+      }
+
+      button:hover {
+        transform: scale(1.05);
+        box-shadow: 0 6px 20px rgba(255, 82, 82, 0.5);
+      }
+      button:disabled {
+        background: #555;
+        cursor: not-allowed;
+      }
+
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 3000; /* Particles වලට වඩා පිටුපසින් තබා ඇත */
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.95);
+        align-items: center;
+        justify-content: center;
+      }
+
+      .modal-content {
+        background: #1a1a1a;
+        padding: 30px;
+        border-radius: 20px;
+        border: 2px solid var(--primary);
+        text-align: center;
+        max-width: 300px;
+        width: 60%;
+        box-shadow: 0 0 40px rgba(211, 47, 47, 0.8);
+        height: 300px;
+      }
+
+      .modal-img {
+        width: 150px;
+        height: 150px;
+        object-fit: contain;
+        border-radius: 15px;
+        background: white;
+        border: 3px solid var(--primary);
+        margin: 15px 0;
+      }
+
+      #video-bg {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        object-fit: fill;
+        z-index: -2;
+        transition: opacity 0.5s ease;
+      }
+
+      .video-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.4);
+        z-index: -1;
+      }
+    </style>
+  </head>
+  <body>
+    <video autoplay muted loop id="video-bg" playsinline>
+      <source src="background.mp4" type="video/mp4" />
+    </video>
+    <div class="video-overlay" id="main-overlay"></div>
+    <div id="falling-container"></div>
+    <div class="header-container">
+      <h1>🎁 LUCKY SPIN 🎁</h1>
+    </div>
+    <div class="wheel-container">
+      <div class="pointer"></div>
+      <canvas id="canvas" width="450" height="450"></canvas>
+      <br />
+      <button id="spinBtn" onclick="spin()">SPIN NOW! 🎁</button>
+    </div>
+
+    <div id="resultModal" class="modal">
+      <div class="modal-content">
+        <div id="modalBody"></div>
+        <button
+          onclick="location.reload()"
+          style="padding: 10px 20px; font-size: 16px"
+        >
+          PLAY AGAIN
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const options = [
+        "FREE COFFEE",
+        "TRY AGAIN",
+        "1 COOKIE",
+        "TRY AGAIN",
+        "2 COOKIES",
+        "TRY AGAIN",
+        "FREE COFFEE",
+        "TRY AGAIN",
+      ];
+      const colors = [
+        "#d32f2f",
+        "#333",
+        "#ffc107",
+        "#333",
+        "#ff9800",
+        "#333",
+        "#d32f2f",
+        "#333",
+      ];
+
+      const images = {
+        "FREE COFFEE": "coffee.jpg",
+        "1 COOKIE": "cookie1.jpg",
+        "2 COOKIES": "cookie2.jpg",
+        "TRY AGAIN": "sad.png",
+        gift_box: "gift.png",
+        particle_coffee: "coffeegift.png",
+        particle_cookie: "cookiesgift.png",
+      };
+
+      const canvas = document.getElementById("canvas");
+      const ctx = canvas.getContext("2d");
+      const spinBtn = document.getElementById("spinBtn");
+      const modal = document.getElementById("resultModal");
+      const modalBody = document.getElementById("modalBody");
+      const fallingContainer = document.getElementById("falling-container");
+      const videoBg = document.getElementById("video-bg");
+      const videoOverlay = document.getElementById("main-overlay");
+
+      let startAngle = 0;
+      const arc = Math.PI / (options.length / 2);
+
+      const getStock = (key, initial) => {
+        let val = localStorage.getItem(key);
+        return val === null ? initial : parseInt(val);
+      };
+
+      const setStock = (key, val) => localStorage.setItem(key, val);
+
+      function drawWheel() {
+        ctx.clearRect(0, 0, 450, 450);
+        for (let i = 0; i < options.length; i++) {
+          let angle = startAngle + i * arc;
+          ctx.fillStyle = colors[i];
+          ctx.beginPath();
+          ctx.moveTo(225, 225);
+          ctx.arc(225, 225, 210, angle, angle + arc, false);
+          ctx.lineTo(225, 225);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255,255,255,0.1)";
+          ctx.stroke();
+
+          ctx.save();
+          ctx.fillStyle = "white";
+          ctx.font = "bold 16px Arial";
+          ctx.translate(
+            225 + Math.cos(angle + arc / 2) * 140,
+            225 + Math.sin(angle + arc / 2) * 140,
+          );
+          ctx.rotate(angle + arc / 2 + Math.PI / 2);
+          ctx.fillText(options[i], -ctx.measureText(options[i]).width / 2, 0);
+          ctx.restore();
+        }
+      }
+
+      function spawnParticles(imgName) {
+        const interval = setInterval(() => {
+          if (modal.style.display === "none") {
+            clearInterval(interval);
+            return;
+          }
+          const p = document.createElement("div");
+          p.className = "particle";
+          p.style.backgroundImage = `url(${imgName})`;
+          p.style.left = Math.random() * 100 + "vw";
+          const size = Math.random() * 30 + 50 + "px"; // පින්තූර මඳක් විශාල කර ඇත
+          p.style.width = size;
+          p.style.height = size;
+          p.style.animationDuration = Math.random() * 2 + 2 + "s";
+          fallingContainer.appendChild(p);
+          setTimeout(() => p.remove(), 4000);
+        }, 120);
+      }
+
+      function spin() {
+        spinBtn.disabled = true;
+        const spinAngleStart = Math.random() * 10 + 15;
+        let spinTime = 0;
+        const spinTimeTotal = 4000;
+
+        rotateWheel(spinAngleStart, spinTime, spinTimeTotal);
+      }
+
+      function rotateWheel(spinAngleStart, spinTime, spinTimeTotal) {
+        spinTime += 30;
+        if (spinTime >= spinTimeTotal) {
+          stopRotateWheel();
+          return;
+        }
+        let spinAngle =
+          spinAngleStart - easeOut(spinTime, 0, spinAngleStart, spinTimeTotal);
+        startAngle += (spinAngle * Math.PI) / 180;
+        drawWheel();
+        setTimeout(
+          () => rotateWheel(spinAngleStart, spinTime, spinTimeTotal),
+          30,
+        );
+      }
+
+      function stopRotateWheel() {
+        const degrees = (startAngle * 180) / Math.PI + 90;
+        const arcd = (arc * 180) / Math.PI;
+        const index = Math.floor((360 - (degrees % 360)) / arcd);
+        let result = options[index];
+
+        let coffeeStock = getStock("stock_coffee", 250);
+        let cookieStock = getStock("stock_cookie", 300);
+
+        if (result === "FREE COFFEE" && coffeeStock <= 0) result = "TRY AGAIN";
+        if (result === "1 COOKIE" && cookieStock <= 0) result = "TRY AGAIN";
+        if (result === "2 COOKIES" && cookieStock < 2) result = "TRY AGAIN";
+
+        if (result === "FREE COFFEE") setStock("stock_coffee", coffeeStock - 1);
+        if (result === "1 COOKIE") setStock("stock_cookie", cookieStock - 1);
+        if (result === "2 COOKIES") setStock("stock_cookie", cookieStock - 2);
+
+        showPopup(result);
+      }
+
+      function showPopup(result) {
+        let content = "";
+        let particleImg = "";
+
+        // ජයග්‍රහණය කළ පසු වීඩියෝව අයින් කර පසුබිම කළු කිරීම
+        if (videoBg) videoBg.style.opacity = "0";
+        if (videoOverlay) videoOverlay.style.background = "black";
+
+        if (result === "TRY AGAIN") {
+          content = `<h2 style="color:#f44336">Sad! ❌</h2>
+                     <img src="${images[result]}" class="modal-img">
+                     <p style="color:white">Try again.</p>`;
+        } else {
+          content = `<h2 style="color:#ffc107; font-size: 24px; margin-bottom: 10px;">Congratulations! 🎉</h2>
+                     <img src="${images[result]}" class="modal-img">
+                     <p style="color:white; font-size: 18px;">You won ${result}!</p>`;
+
+          if (result.includes("COFFEE")) particleImg = images.particle_coffee;
+          if (result.includes("COOKIE")) particleImg = images.particle_cookie;
+        }
+
+        modalBody.innerHTML = content;
+        modal.style.display = "flex";
+        if (particleImg) spawnParticles(particleImg);
+      }
+
+      function easeOut(t, b, c, d) {
+        t /= d;
+        t--;
+        return c * (t * t * t + 1) + b;
+      }
+
+      drawWheel();
+    </script>
+  </body>
+</html>
