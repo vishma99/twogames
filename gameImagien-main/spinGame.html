@@ -34,7 +34,7 @@
         width: 100%;
         height: 100%;
         pointer-events: none;
-        z-index: 4000; /* Modal එකටත් වඩා ඉදිරියට ගෙන ඇත */
+        z-index: 4000; /* It has been taken further than the modal. */
       }
 
       .particle {
@@ -43,7 +43,7 @@
         background-size: contain;
         background-repeat: no-repeat;
         animation: fall linear forwards;
-        /* පින්තූරය තදින් ඉස්මතු වී පෙනීමට Glow එකක් */
+        /* The glow effect for the falling images */
         /* filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.8)); */
         opacity: 1 !important;
         z-index: 4000;
@@ -128,7 +128,7 @@
       .modal {
         display: none;
         position: fixed;
-        z-index: 3000; /* Particles වලට වඩා පිටුපසින් තබා ඇත */
+        z-index: 3000; /* Placed behind Particles */
         left: 0;
         top: 0;
         width: 100%;
@@ -355,7 +355,7 @@
         let content = "";
         let particleImg = "";
 
-        // ජයග්‍රහණය කළ පසු වීඩියෝව අයින් කර පසුබිම කළු කිරීම
+        // Remove the video and blacken the background after winning
         if (videoBg) videoBg.style.opacity = "0";
         if (videoOverlay) videoOverlay.style.background = "black";
 

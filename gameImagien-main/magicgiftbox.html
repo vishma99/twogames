@@ -461,24 +461,24 @@
         movingBox.style.top = "50%";
         movingBox.style.transform = "translate(-50%, -50%)";
 
-        // --- මෙන්න මෙතැනට මෙම අලුත් කොටස ඇතුළත් කරන්න ---
-        // තෑගි පෙට්ටි වැටීම ආරම්භ කරන අන්තරාලය (Interval)
+        // --- Insert this new section here.---
+        // The aisle (corridor) where the boxes finally start falling
         const giftFall = setInterval(() => {
           if (movingBox.style.display === "none") {
-            clearInterval(giftFall); // Box එක open වූ පසු වැටීම නවත්වයි
+            clearInterval(giftFall); // The box stops falling after it is opened.
             return;
           }
           const p = document.createElement("div");
           p.className = "particle";
           p.style.backgroundImage = "url('./gift.png')";
           p.style.left = Math.random() * 100 + "vw";
-          const size = Math.random() * 30 + 35 + "px"; // පෙට්ටියේ ප්‍රමාණය
+          const size = Math.random() * 30 + 35 + "px"; // The size of the falling gift
           p.style.width = size;
           p.style.height = size;
-          p.style.animationDuration = Math.random() * 2 + 2 + "s"; // වැටෙන වේගය
+          p.style.animationDuration = Math.random() * 2 + 2 + "s"; // The speed of the falling gift
           fallingContainer.appendChild(p);
           setTimeout(() => p.remove(), 4000);
-        }, 100); // පෙට්ටි වැටෙන වේගය (මිලි තත්පර 100 කට වරක්)
+        }, 100); // The speed of the falling gift (every 100 milliseconds)
         // ---------------------------------------------
 
         setTimeout(() => {
